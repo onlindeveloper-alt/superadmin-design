@@ -1,0 +1,1969 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes, viewport-fit=cover">
+  <meta name="theme-color" content="#ffffff">
+  <title>onlin.in · Super Admin Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <style>
+    /* ===== RESET & DESIGN TOKENS ===== */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    :root {
+      --primary: #195fa6;
+      --primary-50: #f0f6fc;
+      --primary-100: #dcebf8;
+      --primary-200: #b9d6f2;
+      --primary-300: #7fb4e6;
+      --primary-400: #4a92d9;
+      --primary-600: #14528f;
+      --primary-700: #104475;
+      --primary-800: #0c355c;
+      --primary-900: #082744;
+
+      --violet: #7c3aed;       --violet-soft: #f5f3ff;
+      --pink: #ec4899;         --pink-soft: #fdf2f8;
+      --teal: #0d9488;         --teal-soft: #f0fdfa;
+      --cyan: #0891b2;         --cyan-soft: #ecfeff;
+      --orange: #ea580c;       --orange-soft: #fff7ed;
+      --green: #16a34a;        --green-soft: #f0fdf4;
+      --amber: #d97706;        --amber-soft: #fffbeb;
+      --red: #dc2626;          --red-soft: #fef2f2;
+
+      --bg-body: #f4f7fb;
+      --bg-card: #ffffff;
+      --sidebar-bg: #f8fbff;
+      --text-dark: #0f172a;
+      --text-muted: #64748b;
+      --text-light: #94a3b8;
+      --border-light: #e2e8f0;
+
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.05), 0 1px 2px rgba(15, 23, 42, 0.03);
+      --shadow-md: 0 4px 6px -1px rgba(15, 23, 42, 0.05), 0 2px 4px -2px rgba(15, 23, 42, 0.05);
+      --shadow-lg: 0 10px 15px -3px rgba(15, 23, 42, 0.05), 0 4px 6px -4px rgba(15, 23, 42, 0.05);
+      
+      --radius: 16px;
+      --radius-sm: 12px;
+      --radius-xs: 8px;
+      --transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+      --sidebar-width: 280px;
+      --header-height: 64px;
+      --bottom-nav-height: 64px;
+    }
+
+    html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+
+    /* STRICT OVERFLOW CONTROL */
+    html, body {
+      width: 100%;
+      max-width: 100vw;
+      overflow-x: hidden;
+    }
+
+    body {
+      background: var(--bg-body);
+      color: var(--text-dark);
+      line-height: 1.5;
+      min-height: 100vh;
+      font-size: 14.5px;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      padding-bottom: env(safe-area-inset-bottom, 0);
+    }
+
+    /* Ambient background */
+    body::before, body::after {
+      content: '';
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(100px);
+      opacity: 0.4;
+      pointer-events: none;
+      z-index: 0;
+    }
+    body::before {
+      width: 600px; height: 600px;
+      background: radial-gradient(circle, #dcebf8 0%, transparent 60%);
+      top: -200px; right: -200px;
+    }
+    body::after {
+      width: 500px; height: 500px;
+      background: radial-gradient(circle, #ecfeff 0%, transparent 60%);
+      bottom: -150px; left: -100px;
+    }
+
+    @media (max-width: 768px) {
+      body::before, body::after { opacity: 0.25; }
+    }
+
+    /* ===== APP SHELL ===== */
+    .app-shell {
+      display: flex;
+      min-height: 100vh;
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 100vw;
+      overflow-x: hidden;
+    }
+
+    /* ===== SIDEBAR (DESKTOP ONLY) ===== */
+    .sidebar {
+      width: var(--sidebar-width);
+      background: var(--sidebar-bg);
+      border-right: 1px solid var(--border-light);
+      display: flex;
+      flex-direction: column;
+      position: fixed;
+      top: 0; left: 0; bottom: 0;
+      z-index: 1000;
+      transition: var(--transition);
+      -webkit-overflow-scrolling: touch;
+      flex-shrink: 0;
+    }
+
+    .sidebar-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 20px 22px;
+      min-height: var(--header-height);
+      flex-shrink: 0;
+    }
+
+    .brand-mark {
+      width: 40px; height: 40px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--primary-400) 0%, var(--primary) 100%);
+      color: #fff;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: 20px;
+      flex-shrink: 0;
+      box-shadow: 0 4px 12px rgba(25, 95, 166, 0.3);
+    }
+
+    .brand-text {
+      font-size: 20px; font-weight: 800; letter-spacing: -0.04em;
+      color: var(--primary-800);
+      white-space: nowrap;
+    }
+    .brand-text span { color: var(--primary); }
+
+    .sidebar-nav {
+      flex: 1;
+      overflow-y: auto;
+      padding: 0 16px 16px;
+      scrollbar-width: thin;
+      scrollbar-color: var(--border-light) transparent;
+      -webkit-overflow-scrolling: touch;
+    }
+    .sidebar-nav::-webkit-scrollbar { width: 4px; }
+    .sidebar-nav::-webkit-scrollbar-thumb { background: var(--border-light); border-radius: 4px; }
+
+    .nav-group-label {
+      font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em;
+      color: var(--text-light);
+      padding: 18px 12px 8px;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 11px 14px;
+      border-radius: 10px;
+      color: var(--text-muted);
+      font-weight: 600;
+      font-size: 13.5px;
+      cursor: pointer;
+      transition: var(--transition);
+      white-space: nowrap;
+      position: relative;
+      user-select: none;
+      margin-bottom: 4px;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .nav-item i {
+      width: 20px;
+      text-align: center;
+      font-size: 16px;
+      color: var(--text-light);
+      transition: var(--transition);
+      flex-shrink: 0;
+    }
+
+    .nav-item:hover, .nav-item:active {
+      background: var(--primary-50);
+      color: var(--primary);
+    }
+    .nav-item:hover i, .nav-item:active i { color: var(--primary); }
+
+    .nav-item.active {
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-600) 100%);
+      color: #fff;
+      box-shadow: 0 4px 12px -2px rgba(25, 95, 166, 0.4);
+    }
+    .nav-item.active i { color: #fff; }
+
+    .nav-item .nav-badge {
+      margin-left: auto;
+      background: var(--primary-100);
+      color: var(--primary-700);
+      font-size: 10px; font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 20px;
+    }
+    .nav-item.active .nav-badge {
+      background: rgba(255, 255, 255, 0.2);
+      color: #fff;
+    }
+
+    .sidebar-footer {
+      padding: 12px 16px;
+      flex-shrink: 0;
+    }
+
+    .admin-profile {
+      display: flex; align-items: center; gap: 12px;
+      padding: 10px;
+      border-radius: var(--radius-sm);
+      background: #fff;
+      cursor: pointer;
+      transition: var(--transition);
+      border: 1px solid var(--border-light);
+      box-shadow: var(--shadow-sm);
+    }
+    .admin-profile:hover, .admin-profile:active {
+      box-shadow: var(--shadow-md);
+      border-color: var(--primary-200);
+    }
+
+    .admin-avatar {
+      width: 36px; height: 36px;
+      border-radius: 10px;
+      background: var(--primary-100);
+      color: var(--primary);
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: 13px;
+      flex-shrink: 0;
+    }
+
+    .admin-info { overflow: hidden; }
+    .admin-name {
+      font-size: 13px; font-weight: 800; color: var(--text-dark);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .admin-role { font-size: 11px; color: var(--text-muted); font-weight: 600; }
+
+    /* ===== MAIN AREA ===== */
+    .main {
+      flex: 1;
+      margin-left: var(--sidebar-width);
+      transition: var(--transition);
+      min-width: 0; /* CRITICAL FOR FLEX CHILDREN */
+      width: 100%;
+      max-width: 100%;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .topbar {
+      height: var(--header-height);
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-light);
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 24px;
+      position: sticky; top: 0; z-index: 900; gap: 12px;
+      width: 100%;
+    }
+
+    .topbar-left {
+      display: flex; align-items: center; gap: 12px; min-width: 0;
+      flex: 1;
+    }
+
+    .menu-toggle {
+      display: none;
+      width: 42px; height: 42px;
+      border-radius: 10px;
+      background: #fff; border: 1px solid var(--border-light);
+      color: var(--primary); font-size: 16px;
+      cursor: pointer; align-items: center; justify-content: center;
+      transition: var(--transition); flex-shrink: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .menu-toggle:active { background: var(--primary-50); transform: scale(0.96); }
+
+    .page-title {
+      font-size: 17px; font-weight: 800; letter-spacing: -0.02em;
+      color: var(--text-dark);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      min-width: 0;
+    }
+
+    .topbar-right {
+      display: flex; align-items: center; gap: 10px; flex-shrink: 0;
+    }
+
+    .badge-super {
+      background: var(--primary-50);
+      color: var(--primary-700);
+      padding: 6px 12px; border-radius: 30px;
+      font-size: 11px; font-weight: 800;
+      display: flex; align-items: center; gap: 6px; white-space: nowrap;
+      border: 1px solid var(--primary-100);
+    }
+
+    .topbar-icon-btn {
+      width: 42px; height: 42px;
+      border-radius: 10px;
+      background: #fff; border: 1px solid var(--border-light);
+      color: var(--text-muted); font-size: 15px;
+      cursor: pointer; display: flex; align-items: center; justify-content: center;
+      transition: var(--transition); position: relative;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .topbar-icon-btn:active {
+      background: var(--primary-50); color: var(--primary);
+      border-color: var(--primary-200); transform: scale(0.96);
+    }
+    .topbar-icon-btn .dot {
+      position: absolute; top: 9px; right: 9px;
+      width: 8px; height: 8px;
+      background: var(--pink);
+      border-radius: 50%; border: 2px solid #fff;
+    }
+
+    .content-area {
+      padding: 24px;
+      flex: 1;
+      -webkit-overflow-scrolling: touch;
+      width: 100%;
+      max-width: 100%;
+      overflow-x: hidden; /* CRITICAL */
+    }
+
+    /* ===== SIDEBAR OVERLAY ===== */
+    .sidebar-overlay {
+      display: none;
+      position: fixed; inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      z-index: 999;
+      backdrop-filter: blur(3px);
+      -webkit-backdrop-filter: blur(3px);
+      opacity: 0; transition: opacity 0.25s ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .sidebar-overlay.active { display: block; opacity: 1; }
+
+    /* ===== COMMON LAYOUTS ===== */
+    .section-title {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--text-dark);
+      margin: 28px 0 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .section-title i { color: var(--primary); }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+      width: 100%;
+    }
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      width: 100%;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow-sm);
+      border: 1px solid var(--border-light);
+      transition: var(--transition);
+      position: relative;
+      width: 100%;
+      min-width: 0; /* CRITICAL FOR GRID/FLEX CHILDREN */
+      overflow: hidden; /* PREVENT CONTENT BLEED */
+    }
+    .card:hover { box-shadow: var(--shadow-md); }
+
+    .card-header {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 16px; gap: 12px; flex-wrap: wrap;
+    }
+
+    .card-title {
+      display: flex; align-items: center; gap: 10px;
+      font-size: 14px; font-weight: 800;
+      color: var(--text-dark);
+    }
+
+    .card-title .icon-box {
+      width: 34px; height: 34px;
+      border-radius: 10px;
+      background: var(--primary-50);
+      color: var(--primary);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 15px; flex-shrink: 0;
+    }
+
+    /* ===== STAT CARDS ===== */
+    .stat-card {
+      border-radius: var(--radius-sm);
+      padding: 16px;
+      transition: var(--transition);
+      border: 1px solid transparent;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      width: 100%;
+      min-width: 0;
+    }
+    .stat-card:active {
+      transform: scale(0.98);
+      box-shadow: var(--shadow-md);
+    }
+
+    .c-blue { background: linear-gradient(135deg, #f0f7ff 0%, #e0efff 100%); border-color: #d0e4f7; }
+    .c-blue .stat-label i { color: var(--primary); }
+    .c-blue .stat-value { color: var(--primary-900); }
+    .c-blue .stat-icon-bg { color: #bfdbfe; }
+
+    .c-teal { background: linear-gradient(135deg, #f0fdfa 0%, #ccfbf1 100%); border-color: #99f6e4; }
+    .c-teal .stat-label i { color: var(--teal); }
+    .c-teal .stat-value { color: #115e59; }
+    .c-teal .stat-icon-bg { color: #99f6e4; }
+
+    .c-pink { background: linear-gradient(135deg, #fdf2f8 0%, #fce7f3 100%); border-color: #fbcfe8; }
+    .c-pink .stat-label i { color: var(--pink); }
+    .c-pink .stat-value { color: #831843; }
+    .c-pink .stat-icon-bg { color: #fbcfe8; }
+
+    .c-orange { background: linear-gradient(135deg, #fff7ed 0%, #ffedd5 100%); border-color: #fed7aa; }
+    .c-orange .stat-label i { color: var(--orange); }
+    .c-orange .stat-value { color: #7c2d12; }
+    .c-orange .stat-icon-bg { color: #fed7aa; }
+
+    .c-violet { background: linear-gradient(135deg, #f5f3ff 0%, #ede9fe 100%); border-color: #ddd6fe; }
+    .c-violet .stat-label i { color: var(--violet); }
+    .c-violet .stat-value { color: #4c1d95; }
+    .c-violet .stat-icon-bg { color: #ddd6fe; }
+
+    .c-cyan { background: linear-gradient(135deg, #ecfeff 0%, #cffafe 100%); border-color: #a5f3fc; }
+    .c-cyan .stat-label i { color: var(--cyan); }
+    .c-cyan .stat-value { color: #164e63; }
+    .c-cyan .stat-icon-bg { color: #a5f3fc; }
+
+    .c-green { background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%); border-color: #bbf7d0; }
+    .c-green .stat-label i { color: var(--green); }
+    .c-green .stat-value { color: #166534; }
+    .c-green .stat-icon-bg { color: #bbf7d0; }
+
+    .c-amber { background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%); border-color: #fde68a; }
+    .c-amber .stat-label i { color: var(--amber); }
+    .c-amber .stat-value { color: #78350f; }
+    .c-amber .stat-icon-bg { color: #fde68a; }
+
+    .stat-icon-bg {
+      position: absolute;
+      right: -8px; bottom: -12px;
+      font-size: 64px; opacity: 0.35;
+      pointer-events: none; z-index: 0;
+    }
+
+    .stat-label {
+      position: relative; z-index: 1;
+      display: flex; align-items: center; gap: 6px;
+      font-size: 10.5px; font-weight: 800;
+      text-transform: uppercase; letter-spacing: 0.03em;
+      color: var(--text-muted); margin-bottom: 6px;
+    }
+    .stat-label i { font-size: 12px; }
+
+    .stat-value {
+      position: relative; z-index: 1;
+      font-size: 22px; font-weight: 800;
+      letter-spacing: -0.03em; line-height: 1.15;
+    }
+    
+    .stat-select {
+      font-size: 10px;
+      padding: 2px 4px;
+      border-radius: 4px;
+      border: 1px solid var(--border-light);
+      background: #fff;
+      color: var(--text-muted);
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 4px;
+      outline: none;
+      -webkit-appearance: none;
+    }
+
+    /* ===== TABLES (CRITICAL FIX) ===== */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto; /* SCROLL ONLY HERE */
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: thin; 
+      scrollbar-color: var(--border-light) transparent;
+      margin: 0 -4px; 
+      padding: 0 4px;
+      max-width: 100%;
+    }
+    .table-wrap::-webkit-scrollbar { height: 4px; }
+    .table-wrap::-webkit-scrollbar-thumb { background: var(--border-light); border-radius: 4px; }
+
+    table.data-table {
+      width: 100%; 
+      border-collapse: separate; 
+      border-spacing: 0 6px;
+      font-size: 12.5px; 
+      min-width: 560px; /* Forces scroll inside table-wrap */
+    }
+
+    table.data-table th {
+      text-align: left; padding: 6px 12px;
+      font-size: 10.5px; font-weight: 800;
+      text-transform: uppercase; letter-spacing: 0.04em;
+      color: var(--text-light); white-space: nowrap;
+    }
+
+    table.data-table td {
+      padding: 12px; background: #f8fafc;
+      color: var(--text-dark); font-weight: 600; vertical-align: middle;
+      border-top: 1px solid var(--border-light);
+      border-bottom: 1px solid var(--border-light);
+    }
+
+    table.data-table td:first-child {
+      border-left: 1px solid var(--border-light);
+      border-radius: 10px 0 0 10px;
+    }
+    table.data-table td:last-child {
+      border-right: 1px solid var(--border-light);
+      border-radius: 0 10px 10px 0;
+    }
+
+    table.data-table tbody tr { transition: var(--transition); }
+    table.data-table tbody tr:hover td {
+      background: #fff; border-color: var(--primary-200);
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.03);
+    }
+
+    .vender-order-items {
+      font-size: 11.5px;
+      padding: 6px;
+      background: #fff;
+      border-radius: 6px;
+      border: 1px solid var(--border-light);
+      margin-bottom: 4px;
+      min-width: 150px;
+    }
+    .vender-order-items .col { padding: 2px 4px; }
+    
+    /* ===== TABS & BUTTONS ===== */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      border: none; border-radius: 10px;
+      font-weight: 700; font-size: 12.5px;
+      padding: 10px 16px; cursor: pointer;
+      transition: var(--transition); white-space: nowrap;
+      font-family: inherit;
+      -webkit-tap-highlight-color: transparent;
+      min-height: 42px;
+    }
+    .btn:active { transform: scale(0.96); }
+    .btn-primary {
+      background: var(--primary); color: #fff;
+      box-shadow: 0 2px 6px rgba(25, 95, 166, 0.3);
+    }
+    .btn-primary:active {
+      background: var(--primary-600);
+      box-shadow: 0 4px 10px rgba(25, 95, 166, 0.4);
+    }
+    .btn-outline {
+      background: #fff; color: var(--primary);
+      border: 1px solid var(--primary-200);
+    }
+    .btn-outline:active { background: var(--primary-50); }
+
+    .tab-buttons {
+      display: flex; gap: 8px; overflow-x: auto;
+      padding-bottom: 6px; margin-bottom: 14px;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+      max-width: 100%;
+    }
+    .tab-buttons::-webkit-scrollbar { display: none; }
+
+    .tab-btn {
+      padding: 8px 14px; border-radius: 30px;
+      border: 1px solid var(--border-light); background: #fff;
+      color: var(--text-muted); font-size: 12.5px; font-weight: 700;
+      cursor: pointer; white-space: nowrap; transition: var(--transition);
+      font-family: inherit;
+      -webkit-tap-highlight-color: transparent;
+      min-height: 38px;
+    }
+    .tab-btn:active { transform: scale(0.96); }
+    .tab-btn:hover { border-color: var(--primary-300); color: var(--primary); }
+    .tab-btn.active { background: var(--primary-50); border-color: var(--primary-200); color: var(--primary); }
+    .tab-btn.active-dark { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    /* ===== ACTIVITY TIMELINE ===== */
+    .activity-timeline {
+      position: relative;
+      padding-left: 20px;
+    }
+    .activity-timeline::before {
+      content: '';
+      position: absolute;
+      left: 5px; top: 0; bottom: 0;
+      width: 2px; background: var(--border-light);
+    }
+    .activity-item {
+      position: relative;
+      padding: 10px 12px;
+      background: #f8fafc;
+      border-radius: 10px;
+      margin-bottom: 10px;
+      border: 1px solid var(--border-light);
+      transition: var(--transition);
+    }
+    .activity-item:active {
+      box-shadow: var(--shadow-sm);
+      background: #fff;
+      border-color: var(--primary-200);
+    }
+    .activity-item .activity-icon {
+      position: absolute;
+      left: -20px; top: 12px;
+      width: 24px; height: 24px;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      color: #fff; font-size: 11px;
+      border: 2px solid #fff;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    }
+    .activity-content { margin-left: 6px; }
+    .activity-user { font-weight: 800; color: var(--text-dark); font-size: 13px; }
+    .activity-desc { font-size: 12px; color: var(--text-muted); margin-top: 3px; }
+    .activity-time { font-size: 11px; color: var(--text-light); margin-top: 5px; display: flex; align-items: center; gap: 4px; }
+
+    .badge {
+      padding: 2px 8px;
+      border-radius: 20px;
+      font-size: 10.5px;
+      font-weight: 700;
+    }
+
+    /* ===== CHARTS (CRITICAL FIX) ===== */
+    .chart-container {
+      width: 100%;
+      max-width: 100%;
+      height: 260px;
+      position: relative;
+      overflow: hidden; /* PREVENT CANVAS BLEED */
+    }
+    .chart-container canvas {
+      max-width: 100% !important;
+      height: auto !important;
+    }
+
+    /* ===== PAGE SWITCHING ===== */
+    .page-section { display: none; }
+    .page-section.active { display: block; animation: fadeIn 0.25s ease; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ===== FORM INPUTS ===== */
+    input, select, textarea {
+      font-family: inherit;
+      font-size: 14px;
+      -webkit-appearance: none;
+      appearance: none;
+      max-width: 100%;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--primary) !important;
+      box-shadow: 0 0 0 3px var(--primary-100);
+    }
+
+    /* ===== BOTTOM NAVIGATION (MOBILE ONLY) ===== */
+    .bottom-nav {
+      display: none;
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      height: var(--bottom-nav-height);
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-top: 1px solid var(--border-light);
+      z-index: 950;
+      padding-bottom: env(safe-area-inset-bottom, 0);
+      box-shadow: 0 -2px 10px rgba(0,0,0,0.03);
+      overflow-x: auto;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+      width: 100%;
+      max-width: 100vw;
+    }
+    .bottom-nav::-webkit-scrollbar { display: none; }
+
+    .bottom-nav-inner {
+      display: flex;
+      align-items: center;
+      height: 100%;
+      min-width: max-content;
+      padding: 0 6px;
+    }
+
+    .bottom-nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      padding: 6px 12px;
+      color: var(--text-muted);
+      font-size: 10px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: var(--transition);
+      white-space: nowrap;
+      border-radius: 10px;
+      min-width: 64px;
+      -webkit-tap-highlight-color: transparent;
+      text-decoration: none;
+    }
+
+    .bottom-nav-item i {
+      font-size: 18px;
+      transition: var(--transition);
+    }
+
+    .bottom-nav-item:active {
+      background: var(--primary-50);
+      transform: scale(0.96);
+    }
+
+    .bottom-nav-item.active {
+      color: var(--primary);
+    }
+    .bottom-nav-item.active i {
+      color: var(--primary);
+      transform: translateY(-1px);
+    }
+
+    /* ===== RESPONSIVE ===== */
+    @media (min-width: 600px) {
+      .grid-4 { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    @media (min-width: 900px) {
+      .grid { grid-template-columns: repeat(2, 1fr); }
+      .grid-4 { grid-template-columns: repeat(4, 1fr); }
+      .span-2 { grid-column: span 2; }
+      .stat-value { font-size: 24px; }
+      .bottom-nav { display: none !important; }
+    }
+
+    @media (min-width: 1200px) {
+      .content-area { padding: 32px 36px; }
+      .grid { gap: 24px; }
+      .card { padding: 24px; }
+      .stat-value { font-size: 26px; }
+    }
+
+    /* ===== MOBILE / TABLET (MAX 1023px) ===== */
+    @media (max-width: 1023px) {
+      .sidebar { transform: translateX(-100%); box-shadow: var(--shadow-lg); }
+      .sidebar.open { transform: translateX(0); }
+      .main { margin-left: 0; width: 100%; }
+      .menu-toggle { display: flex; }
+      .topbar { padding: 0 16px; }
+      .content-area { padding: 16px; }
+      .badge-super { display: none; }
+      
+      /* Show bottom nav only on mobile/tablet */
+      .bottom-nav { display: block; }
+      
+      /* Add space at bottom for bottom nav */
+      body { padding-bottom: calc(var(--bottom-nav-height) + env(safe-area-inset-bottom, 0) + 8px); }
+      .main { margin-bottom: var(--bottom-nav-height); }
+    }
+
+    @media (max-width: 480px) {
+      .grid-4 { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+      .card { padding: 16px 14px; }
+      .stat-value { font-size: 19px; }
+      .content-area { padding: 12px 10px 28px; }
+      .page-title { font-size: 15px; }
+      .topbar { padding: 0 12px; }
+      .topbar-icon-btn { width: 38px; height: 38px; font-size: 14px; }
+      .menu-toggle { width: 38px; height: 38px; }
+      .section-title { font-size: 14px; margin: 22px 0 12px; }
+      .stat-label { font-size: 9.5px; }
+      .card-header { margin-bottom: 12px; }
+      .chart-container { height: 220px; }
+      .bottom-nav-item { min-width: 58px; padding: 6px 8px; font-size: 9px; }
+      .bottom-nav-item i { font-size: 16px; }
+      /* Ensure tables don't force width */
+      table.data-table { min-width: 500px; } 
+    }
+
+    @media (max-width: 360px) {
+      .grid-4 { grid-template-columns: 1fr; }
+      .bottom-nav-item { min-width: 52px; padding: 6px 6px; font-size: 8.5px; }
+      .bottom-nav-item i { font-size: 15px; }
+    }
+
+    /* Prevent body scroll when sidebar open on mobile */
+    body.no-scroll { overflow: hidden; }
+  </style>
+</head>
+<body>
+
+<div class="app-shell">
+
+  <!-- SIDEBAR (Desktop) -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+      <div class="brand-mark">O</div>
+      <div class="brand-text">onlin<span>.in</span></div>
+    </div>
+
+    <nav class="sidebar-nav" id="sidebarNav">
+      <div class="nav-group-label">Overview</div>
+      <div class="nav-item active" data-page="dashboard"><i class="fas fa-chart-pie"></i><span>Dashboard</span></div>
+      <div class="nav-item" data-page="analytics"><i class="fas fa-chart-line"></i><span>Analytics</span><span class="nav-badge">Live</span></div>
+
+      <div class="nav-group-label">Management</div>
+      <div class="nav-item" data-page="users"><i class="fas fa-users"></i><span>Users</span></div>
+      <div class="nav-item" data-page="stores"><i class="fas fa-store"></i><span>Stores</span></div>
+      <div class="nav-item" data-page="business-cards"><i class="fas fa-id-card"></i><span>Business Cards</span></div>
+      <div class="nav-item" data-page="orders"><i class="fas fa-shopping-bag"></i><span>Orders & Products</span><span class="nav-badge">24</span></div>
+
+      <div class="nav-group-label">Appearance</div>
+      <div class="nav-item" data-page="themes"><i class="fas fa-palette"></i><span>Themes</span></div>
+      <div class="nav-item" data-page="categories"><i class="fas fa-tags"></i><span>Categories</span></div>
+
+      <div class="nav-group-label">Configuration</div>
+      <div class="nav-item" data-page="seo"><i class="fas fa-search"></i><span>SEO Settings</span></div>
+      <div class="nav-item" data-page="mail"><i class="fas fa-envelope"></i><span>Mail Settings</span></div>
+      <div class="nav-item" data-page="settings"><i class="fas fa-sliders-h"></i><span>General Settings</span></div>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="admin-profile">
+        <div class="admin-avatar">SA</div>
+        <div class="admin-info">
+          <div class="admin-name">Super Admin</div>
+          <div class="admin-role">Full Access</div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+  <!-- MAIN -->
+  <div class="main">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="menu-toggle" id="menuToggle" aria-label="Toggle menu"><i class="fas fa-bars"></i></button>
+        <div class="page-title" id="pageTitle">Dashboard Overview</div>
+      </div>
+      <div class="topbar-right">
+        <div class="badge-super"><i class="fas fa-shield-alt"></i> Super Admin</div>
+        <button class="topbar-icon-btn" aria-label="Notifications"><i class="fas fa-bell"></i><span class="dot"></span></button>
+      </div>
+    </header>
+
+    <main class="content-area" id="contentArea">
+
+      <!-- ========== DASHBOARD PAGE ========== -->
+      <div class="page-section active" id="page-dashboard">
+        <!-- DATE & TIME -->
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; flex-wrap: wrap; gap: 8px;">
+          <div>
+            <strong style="font-size: 13px; color: var(--text-dark);" id="current-date">Friday, 24th November '2023</strong>
+            <span style="font-size: 12px; color: var(--text-muted); margin-left: 6px;" id="current-time">12:00:00 PM</span>
+          </div>
+          <div style="font-size: 12px; font-weight: 700; color: var(--primary);">
+            <i class="fas fa-server"></i> 2.4 GB | <i class="fas fa-sms"></i> 1,250 SMS
+          </div>
+        </div>
+
+        <!-- 1. INCOME SECTION -->
+        <h5 class="section-title"><i class="fas fa-wallet"></i> Income Overview</h5>
+        <div class="grid-4">
+          <div class="stat-card c-blue">
+            <i class="fas fa-indian-rupee-sign stat-icon-bg"></i>
+            <div class="stat-label"><i class="fas fa-chart-simple"></i> Total Income</div>
+            <div class="stat-value">₹12,45,000</div>
+          </div>
+          <div class="stat-card c-teal">
+            <i class="fas fa-calendar-day stat-icon-bg"></i>
+            <div class="stat-label"><i class="fas fa-clock"></i> Today's Income</div>
+            <div class="stat-value">₹4,250</div>
+          </div>
+          <div class="stat-card c-pink">
+            <i class="fas fa-calendar-week stat-icon-bg"></i>
+            <div class="stat-label"><i class="fas fa-arrow-trend-up"></i> Weekly Income</div>
+            <div class="stat-value">₹28,450</div>
+          </div>
+          <div class="stat-card c-violet">
+            <i class="fas fa-calendar-alt stat-icon-bg"></i>
+            <div class="stat-label"><i class="fas fa-chart-line"></i> Monthly Income</div>
+            <div class="stat-value">₹1,12,000</div>
+            <select class="stat-select"><option>Nov 2023</option><option>Oct 2023</option></select>
+          </div>
+        </div>
+
+        <!-- 2. VENDORS & STORES -->
+        <h5 class="section-title"><i class="fas fa-store"></i> Vendors & Stores</h5>
+        <div class="grid-4">
+          <div class="stat-card c-orange">
+            <i class="fas fa-users stat-icon-bg"></i>
+            <div class="stat-label"><i class="fas fa-user-plus"></i> Overall Vendors</div>
+            <div class="stat-value">2,847</div>
+          </div>
+          <div class="stat-card c-amber">
+            <i class="fas fa-user-clock stat-icon-bg"></i>
+            <div class="stat-label"><i class="fas fa-calendar-day"></i> Today's Vendors</div>
+            <div class="stat-value">24</div>
+          </div>
+          <div class="stat-card c-green">
+            <i class="fas fa-store-alt stat-icon-bg"></i>
+            <div class="stat-label"><i class="fas fa-shop"></i> Total Stores</div>
+            <div class="stat-value">1,294</div>
+          </div>
+          <div class="stat-card c-cyan">
+            <i class="fas fa-store-slash stat-icon-bg"></i>
+            <div class="stat-label"><i class="fas fa-plus-circle"></i> Today's Stores</div>
+            <div class="stat-value">12</div>
+          </div>
+        </div>
+
+        <!-- 3. ACTIVE STORES -->
+        <h5 class="section-title"><i class="fas fa-bolt"></i> Active Stores</h5>
+        <div class="grid">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title"><div class="icon-box"><i class="fas fa-sign-in-alt"></i></div>Based on Login</div>
+            </div>
+            <div class="grid-4" style="grid-template-columns: 1fr 1fr;">
+              <div class="stat-card c-blue" style="padding: 14px;">
+                <div class="stat-label">Today Active</div>
+                <div class="stat-value" style="font-size: 20px;">342</div>
+              </div>
+              <div class="stat-card c-teal" style="padding: 14px;">
+                <div class="stat-label">Weekly Active</div>
+                <div class="stat-value" style="font-size: 20px;">1,120</div>
+              </div>
+              <div class="stat-card c-violet" style="padding: 14px; grid-column: span 2;">
+                <div class="stat-label">Monthly Active <select class="stat-select" style="float: right;"><option>Nov 2023</option></select></div>
+                <div class="stat-value" style="font-size: 20px;">2,450</div>
+              </div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title"><div class="icon-box"><i class="fas fa-sync-alt"></i></div>Based on Update</div>
+            </div>
+            <div class="grid-4" style="grid-template-columns: 1fr 1fr;">
+              <div class="stat-card c-orange" style="padding: 14px;">
+                <div class="stat-label">Today Updated</div>
+                <div class="stat-value" style="font-size: 20px;">156</div>
+              </div>
+              <div class="stat-card c-pink" style="padding: 14px;">
+                <div class="stat-label">Weekly Updated</div>
+                <div class="stat-value" style="font-size: 20px;">890</div>
+              </div>
+              <div class="stat-card c-cyan" style="padding: 14px; grid-column: span 2;">
+                <div class="stat-label">Monthly Updated <select class="stat-select" style="float: right;"><option>Nov 2023</option></select></div>
+                <div class="stat-value" style="font-size: 20px;">1,840</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4. BUSINESS, ORDERS & APPOINTMENTS -->
+        <h5 class="section-title"><i class="fas fa-chart-pie"></i> Business & Bookings</h5>
+        <div class="grid-4">
+          <div class="stat-card c-green">
+            <i class="fas fa-sack-dollar stat-icon-bg"></i>
+            <div class="stat-label"><i class="fas fa-briefcase"></i> Total Business</div>
+            <div class="stat-value">₹45.2L</div>
+          </div>
+          <div class="stat-card c-teal">
+            <i class="fas fa-hand-holding-dollar stat-icon-bg"></i>
+            <div class="stat-label"><i class="fas fa-calendar-day"></i> Today's Business</div>
+            <div class="stat-value">₹12,400</div>
+          </div>
+          <div class="stat-card c-blue">
+            <i class="fas fa-shopping-cart stat-icon-bg"></i>
+            <div class="stat-label"><i class="fas fa-receipt"></i> Total Orders</div>
+            <div class="stat-value">8,492</div>
+          </div>
+          <div class="stat-card c-orange">
+            <i class="fas fa-truck-fast stat-icon-bg"></i>
+            <div class="stat-label"><i class="fas fa-clock"></i> Today's Orders</div>
+            <div class="stat-value">142</div>
+          </div>
+          <div class="stat-card c-violet">
+            <i class="fas fa-calendar-check stat-icon-bg"></i>
+            <div class="stat-label"><i class="fas fa-calendar-alt"></i> Total Bookings</div>
+            <div class="stat-value">1,240</div>
+          </div>
+          <div class="stat-card c-pink">
+            <i class="fas fa-calendar-plus stat-icon-bg"></i>
+            <div class="stat-label"><i class="fas fa-calendar-day"></i> Today's Bookings</div>
+            <div class="stat-value">18</div>
+          </div>
+          <div class="stat-card c-cyan">
+            <i class="fas fa-calendar-week stat-icon-bg"></i>
+            <div class="stat-label"><i class="fas fa-calendar"></i> Weekly Bookings</div>
+            <div class="stat-value">86</div>
+          </div>
+          <div class="stat-card c-amber">
+            <i class="fas fa-calendar-days stat-icon-bg"></i>
+            <div class="stat-label"><i class="fas fa-calendar"></i> Monthly Bookings</div>
+            <div class="stat-value">342</div>
+          </div>
+        </div>
+
+        <!-- 5. PLANS SECTION -->
+        <h5 class="section-title"><i class="fas fa-crown"></i> Plans</h5>
+        <div class="grid-4">
+          <div class="stat-card c-pink">
+            <div class="stat-label"><i class="fas fa-globe"></i> Free Plan</div>
+            <div class="stat-value" style="font-size: 16px; margin-bottom: 6px;">1,240 Users</div>
+            <a href="#" style="font-size: 11px; font-weight: 700; color: var(--pink); text-decoration: none;">View 850 Stores <i class="fas fa-arrow-right"></i></a>
+          </div>
+          <div class="stat-card c-violet">
+            <div class="stat-label"><i class="fas fa-globe"></i> Pro Plan</div>
+            <div class="stat-value" style="font-size: 16px; margin-bottom: 6px;">840 Users</div>
+            <a href="#" style="font-size: 11px; font-weight: 700; color: var(--violet); text-decoration: none;">View 420 Stores <i class="fas fa-arrow-right"></i></a>
+          </div>
+          <div class="stat-card c-amber">
+            <div class="stat-label"><i class="fas fa-lock"></i> More-Stores</div>
+            <div class="stat-value" style="font-size: 16px; margin-bottom: 6px;">124 Users</div>
+            <a href="#" style="font-size: 11px; font-weight: 700; color: var(--amber); text-decoration: none;">View 12 Stores <i class="fas fa-arrow-right"></i></a>
+          </div>
+          <div class="stat-card c-cyan">
+            <div class="stat-label"><i class="fas fa-lock"></i> Enterprise</div>
+            <div class="stat-value" style="font-size: 16px; margin-bottom: 6px;">18 Users</div>
+            <a href="#" style="font-size: 11px; font-weight: 700; color: var(--cyan); text-decoration: none;">View 5 Stores <i class="fas fa-arrow-right"></i></a>
+          </div>
+        </div>
+
+        <!-- 6. GRAPHS SECTION -->
+        <h5 class="section-title"><i class="fas fa-chart-area"></i> Platform Analytics</h5>
+        <div class="grid">
+          <div class="card span-2">
+            <div class="card-header">
+              <div class="card-title"><div class="icon-box"><i class="fas fa-chart-line"></i></div>Overview & Earnings</div>
+              <div style="font-size: 12px; font-weight: 700; color: var(--text-muted);">Earnings: ₹1,12,000 | Stores: 1,294</div>
+            </div>
+            <div class="chart-container">
+              <canvas id="overviewChart"></canvas>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title"><div class="icon-box"><i class="fas fa-chart-bar"></i></div>Current Week Sales</div>
+            </div>
+            <div class="chart-container">
+              <canvas id="weekSalesChart"></canvas>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title"><div class="icon-box"><i class="fas fa-users"></i></div>Users Overview</div>
+            </div>
+            <div class="chart-container">
+              <canvas id="usersChart"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- 7. TABLES SECTION -->
+        <div class="card" style="margin-top: 20px;">
+          <div class="tab-buttons">
+            <button class="tab-btn active-dark" onclick="switchTab('storeTab', this)">Stores (By Sales)</button>
+            <button class="tab-btn" onclick="switchTab('categoryTab', this)">Categories (By Sales)</button>
+          </div>
+          
+          <div id="storeTab">
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead><tr><th>S.No</th><th>Store Name</th><th>Category</th><th>City</th><th>Orders</th><th>Revenue</th></tr></thead>
+                <tbody>
+                  <tr><td>1</td><td><strong><a href="#" style="color: var(--primary);">onlin.in/xyz</a></strong></td><td>Electronics</td><td>Mumbai</td><td>342</td><td>₹1,20,000</td></tr>
+                  <tr><td>2</td><td><strong><a href="#" style="color: var(--primary);">onlin.in/abc</a></strong></td><td>Fashion</td><td>Delhi</td><td>256</td><td>₹98,000</td></tr>
+                  <tr><td>3</td><td><strong><a href="#" style="color: var(--primary);">onlin.in/ghi</a></strong></td><td>Services</td><td>Bangalore</td><td>421</td><td>₹1,45,000</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div id="categoryTab" style="display: none;">
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead><tr><th>S.No</th><th>Category Name</th><th>Orders Count</th><th>Revenue</th></tr></thead>
+                <tbody>
+                  <tr><td>1</td><td>Electronics</td><td>1,240</td><td>₹4,50,000</td></tr>
+                  <tr><td>2</td><td>Fashion</td><td>980</td><td>₹3,20,000</td></tr>
+                  <tr><td>3</td><td>Services</td><td>765</td><td>₹2,10,000</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- 8. RECENT STORES (CITIES & STATES) -->
+        <div class="grid" style="margin-top: 20px;">
+          <div class="card">
+            <div class="card-header"><div class="card-title"><div class="icon-box"><i class="fas fa-city"></i></div>Recently Created in Cities</div></div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead><tr><th>Store</th><th>City Name</th><th>Joined At</th></tr></thead>
+                <tbody>
+                  <tr><td><strong><a href="#" style="color: var(--primary);">onlin.in/xyz</a></strong></td><td>Mumbai</td><td>24th Nov '23<br>10:30 AM</td></tr>
+                  <tr><td><strong><a href="#" style="color: var(--primary);">onlin.in/abc</a></strong></td><td>Pune</td><td>24th Nov '23<br>09:15 AM</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header"><div class="card-title"><div class="icon-box"><i class="fas fa-map-location-dot"></i></div>Recently Created in States</div></div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead><tr><th>Store</th><th>State Name</th><th>Joined At</th></tr></thead>
+                <tbody>
+                  <tr><td><strong><a href="#" style="color: var(--primary);">onlin.in/def</a></strong></td><td>Maharashtra</td><td>23rd Nov '23<br>04:45 PM</td></tr>
+                  <tr><td><strong><a href="#" style="color: var(--primary);">onlin.in/jkl</a></strong></td><td>Karnataka</td><td>23rd Nov '23<br>02:30 PM</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- 9. LOGIN & UPDATE TABLES -->
+        <div class="card" style="margin-top: 20px;">
+          <div class="tab-buttons">
+            <button class="tab-btn active-dark" onclick="switchTab('loginStoresTab', this)">Latest Login Stores</button>
+            <button class="tab-btn" onclick="switchTab('updateStoresTab', this)">Latest Updated Stores</button>
+          </div>
+
+          <div id="loginStoresTab">
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead><tr><th>S.No</th><th>User Name</th><th>Phone.No</th><th>Store Name</th><th>Category</th><th>Last Login</th></tr></thead>
+                <tbody>
+                  <tr><td>1</td><td>Rahul Sharma</td><td>+91 98765 43210</td><td><strong><a href="#" style="color: var(--primary);">onlin.in/xyz</a></strong></td><td>Electronics</td><td>Today<br>11:45 AM</td></tr>
+                  <tr><td>2</td><td>Priya Mehta</td><td>+91 98765 43211</td><td><strong><a href="#" style="color: var(--primary);">onlin.in/abc</a></strong></td><td>Fashion</td><td>Today<br>10:20 AM</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div id="updateStoresTab" style="display: none;">
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead><tr><th>S.No</th><th>Store Name</th><th>Category</th><th>Total Orders</th><th>Revenue</th><th>Updated At</th></tr></thead>
+                <tbody>
+                  <tr><td>1</td><td><strong><a href="#" style="color: var(--primary);">onlin.in/ghi</a></strong></td><td>Services</td><td>421</td><td>₹1,45,000</td><td>Today<br>09:30 AM</td></tr>
+                  <tr><td>2</td><td><strong><a href="#" style="color: var(--primary);">onlin.in/jkl</a></strong></td><td>Fashion</td><td>12</td><td>₹8,000</td><td>Yesterday<br>05:15 PM</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- 10. ACTIVITY OVERVIEW & TIMELINE -->
+        <h5 class="section-title"><i class="fas fa-clock-rotate-left"></i> Activity Overview</h5>
+        <div class="grid-4" style="margin-bottom: 20px;">
+          <div class="stat-card c-blue">
+            <div class="stat-label">Total Activities</div>
+            <div class="stat-value">18,492</div>
+          </div>
+          <div class="stat-card c-teal">
+            <div class="stat-label">Today's Activities</div>
+            <div class="stat-value">842</div>
+          </div>
+          <div class="stat-card c-violet">
+            <div class="stat-label">Weekly Activities</div>
+            <div class="stat-value">4,120</div>
+          </div>
+          <div class="stat-card c-green">
+            <div class="stat-label">Total Revenue</div>
+            <div class="stat-value">₹45.2L</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title"><div class="icon-box"><i class="fas fa-list-ul"></i></div>Recent Activities</div>
+            <span class="badge" style="background: var(--primary-50); color: var(--primary);">Live</span>
+          </div>
+          <div class="activity-timeline">
+            <div class="activity-item">
+              <div class="activity-icon" style="background: var(--green);"><i class="fas fa-cart-plus"></i></div>
+              <div class="activity-content">
+                <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
+                  <span class="activity-user"><i class="fas fa-user-circle"></i> Rahul Sharma</span>
+                  <span class="badge" style="background: var(--green-soft); color: var(--green);">New Order</span>
+                </div>
+                <div class="activity-desc">Placed a new order (#8492) for "Wireless Headphones".</div>
+                <div class="activity-time"><i class="fas fa-clock"></i> 5 mins ago</div>
+              </div>
+            </div>
+            <div class="activity-item">
+              <div class="activity-icon" style="background: var(--primary);"><i class="fas fa-store"></i></div>
+              <div class="activity-content">
+                <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
+                  <span class="activity-user"><i class="fas fa-user-circle"></i> Priya Mehta</span>
+                  <span class="badge" style="background: var(--primary-50); color: var(--primary);">Store Updated</span>
+                </div>
+                <div class="activity-desc">Updated the store profile and added a new product.</div>
+                <div class="activity-time"><i class="fas fa-clock"></i> 12 mins ago</div>
+              </div>
+            </div>
+            <div class="activity-item">
+              <div class="activity-icon" style="background: var(--amber);"><i class="fas fa-user-plus"></i></div>
+              <div class="activity-content">
+                <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
+                  <span class="activity-user"><i class="fas fa-user-circle"></i> Amit Kumar</span>
+                  <span class="badge" style="background: var(--amber-soft); color: var(--amber);">Registered</span>
+                </div>
+                <div class="activity-desc">Created a new vendor account "onlin.in/def".</div>
+                <div class="activity-time"><i class="fas fa-clock"></i> 1 hour ago</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 11. LATEST ORDERS -->
+        <h5 class="section-title"><i class="fas fa-box-open"></i> Latest Orders</h5>
+        <div class="card">
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr><th>S.No</th><th>Store Name</th><th>Vendor</th><th>Customer</th><th>Product Details</th><th>Amount</th><th>Date</th></tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>1</td>
+                  <td><strong><a href="#" style="color: var(--primary);">onlin.in/xyz</a></strong></td>
+                  <td>Rahul S.</td>
+                  <td>Vikram R.</td>
+                  <td>
+                    <div class="vender-order-items">
+                      <div style="font-weight: 700; color: var(--primary);">1. Wireless Headphones</div>
+                      <div>Qty: 1 | Price: ₹2,499</div>
+                      <div style="color: var(--text-muted); font-size: 10px;">Color: Black</div>
+                    </div>
+                  </td>
+                  <td>₹2,499</td>
+                  <td>Today<br>11:45 AM</td>
+                </tr>
+                <tr>
+                  <td>2</td>
+                  <td><strong><a href="#" style="color: var(--primary);">onlin.in/ghi</a></strong></td>
+                  <td>Neha G.</td>
+                  <td>Sanjay P.</td>
+                  <td>
+                    <div class="vender-order-items">
+                      <div style="font-weight: 700; color: var(--primary);">1. Premium T-Shirt</div>
+                      <div>Qty: 2 | Price: ₹1,200</div>
+                      <div style="color: var(--text-muted); font-size: 10px;">Size: L, Color: Blue</div>
+                    </div>
+                  </td>
+                  <td>₹1,200</td>
+                  <td>Today<br>10:30 AM</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ========== ANALYTICS PAGE ========== -->
+      <div class="page-section" id="page-analytics">
+        <div class="card" style="margin-bottom: 20px;">
+          <div class="card-header">
+            <div class="card-title"><div class="icon-box"><i class="fas fa-chart-line"></i></div>Advanced Analytics</div>
+          </div>
+          <p style="color: var(--text-muted); margin-bottom: 16px; font-size: 13px;">Real-time insights and performance metrics across the platform.</p>
+          <div class="grid-4">
+            <div class="stat-card c-blue"><div class="stat-label">Page Views</div><div class="stat-value">142.8K</div></div>
+            <div class="stat-card c-teal"><div class="stat-label">Unique Visitors</div><div class="stat-value">48.2K</div></div>
+            <div class="stat-card c-violet"><div class="stat-label">Conversion Rate</div><div class="stat-value">3.24%</div></div>
+            <div class="stat-card c-orange"><div class="stat-label">Avg. Session</div><div class="stat-value">4m 32s</div></div>
+          </div>
+        </div>
+        <div class="grid">
+          <div class="card span-2">
+            <div class="card-header"><div class="card-title">Traffic Sources</div></div>
+            <div class="chart-container"><canvas id="trafficChart"></canvas></div>
+          </div>
+          <div class="card">
+            <div class="card-header"><div class="card-title">Top Devices</div></div>
+            <div class="chart-container"><canvas id="deviceChart"></canvas></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ========== USERS PAGE ========== -->
+      <div class="page-section" id="page-users">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title"><div class="icon-box"><i class="fas fa-users"></i></div>User Management</div>
+            <button class="btn btn-primary"><i class="fas fa-plus"></i> Add User</button>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>ID</th><th>Name</th><th>Email</th><th>Role</th><th>Status</th><th>Joined</th><th>Actions</th></tr></thead>
+              <tbody>
+                <tr><td>#1</td><td>Rahul Sharma</td><td>rahul@onlin.in</td><td>Vendor</td><td><span class="badge" style="background: var(--green-soft); color: var(--green);">Active</span></td><td>12 Nov 2023</td><td><a href="#" style="color: var(--primary); font-weight:700;">Edit</a></td></tr>
+                <tr><td>#2</td><td>Priya Mehta</td><td>priya@onlin.in</td><td>Vendor</td><td><span class="badge" style="background: var(--green-soft); color: var(--green);">Active</span></td><td>10 Nov 2023</td><td><a href="#" style="color: var(--primary); font-weight:700;">Edit</a></td></tr>
+                <tr><td>#3</td><td>Amit Kumar</td><td>amit@onlin.in</td><td>Customer</td><td><span class="badge" style="background: var(--amber-soft); color: var(--amber);">Pending</span></td><td>08 Nov 2023</td><td><a href="#" style="color: var(--primary); font-weight:700;">Edit</a></td></tr>
+                <tr><td>#4</td><td>Neha Gupta</td><td>neha@onlin.in</td><td>Admin</td><td><span class="badge" style="background: var(--green-soft); color: var(--green);">Active</span></td><td>01 Nov 2023</td><td><a href="#" style="color: var(--primary); font-weight:700;">Edit</a></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ========== STORES PAGE ========== -->
+      <div class="page-section" id="page-stores">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title"><div class="icon-box"><i class="fas fa-store"></i></div>Store Management</div>
+            <button class="btn btn-primary"><i class="fas fa-plus"></i> Create Store</button>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>Store</th><th>Owner</th><th>Category</th><th>City</th><th>Plan</th><th>Status</th><th>Revenue</th></tr></thead>
+              <tbody>
+                <tr><td>onlin.in/xyz</td><td>Rahul Sharma</td><td>Electronics</td><td>Mumbai</td><td>Pro</td><td><span class="badge" style="background: var(--green-soft); color: var(--green);">Active</span></td><td>₹1,20,000</td></tr>
+                <tr><td>onlin.in/abc</td><td>Priya Mehta</td><td>Fashion</td><td>Delhi</td><td>Free</td><td><span class="badge" style="background: var(--green-soft); color: var(--green);">Active</span></td><td>₹98,000</td></tr>
+                <tr><td>onlin.in/ghi</td><td>Neha Gupta</td><td>Services</td><td>Bangalore</td><td>Enterprise</td><td><span class="badge" style="background: var(--green-soft); color: var(--green);">Active</span></td><td>₹1,45,000</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ========== BUSINESS CARDS PAGE ========== -->
+      <div class="page-section" id="page-business-cards">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title"><div class="icon-box"><i class="fas fa-id-card"></i></div>Business Cards</div>
+            <button class="btn btn-primary"><i class="fas fa-plus"></i> Generate Card</button>
+          </div>
+          <div class="grid-4" style="margin-bottom: 20px;">
+            <div class="stat-card c-blue"><div class="stat-label">Total Cards</div><div class="stat-value">842</div></div>
+            <div class="stat-card c-teal"><div class="stat-label">Active Cards</div><div class="stat-value">694</div></div>
+            <div class="stat-card c-violet"><div class="stat-label">Pending</div><div class="stat-value">148</div></div>
+            <div class="stat-card c-orange"><div class="stat-label">Expired</div><div class="stat-value">32</div></div>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>Card ID</th><th>Holder</th><th>Company</th><th>Issued</th><th>Expiry</th><th>Status</th></tr></thead>
+              <tbody>
+                <tr><td>BC-1001</td><td>Rahul Sharma</td><td>onlin.in/xyz</td><td>01 Nov 2023</td><td>31 Oct 2024</td><td><span class="badge" style="background: var(--green-soft); color: var(--green);">Active</span></td></tr>
+                <tr><td>BC-1002</td><td>Priya Mehta</td><td>onlin.in/abc</td><td>15 Oct 2023</td><td>14 Oct 2024</td><td><span class="badge" style="background: var(--green-soft); color: var(--green);">Active</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ========== ORDERS & PRODUCTS PAGE ========== -->
+      <div class="page-section" id="page-orders">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title"><div class="icon-box"><i class="fas fa-shopping-bag"></i></div>Orders & Products</div>
+          </div>
+          <div class="tab-buttons">
+            <button class="tab-btn active-dark" onclick="switchTab('ordersListTab', this)">Orders List</button>
+            <button class="tab-btn" onclick="switchTab('productsListTab', this)">Products List</button>
+          </div>
+          <div id="ordersListTab">
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead><tr><th>Order ID</th><th>Store</th><th>Customer</th><th>Product</th><th>Amount</th><th>Status</th><th>Date</th></tr></thead>
+                <tbody>
+                  <tr><td>#8492</td><td>onlin.in/xyz</td><td>Vikram R.</td><td>Wireless Headphones</td><td>₹2,499</td><td><span class="badge" style="background: var(--green-soft); color: var(--green);">Delivered</span></td><td>24 Nov 2023</td></tr>
+                  <tr><td>#8493</td><td>onlin.in/ghi</td><td>Sanjay P.</td><td>Premium T-Shirt</td><td>₹1,200</td><td><span class="badge" style="background: var(--amber-soft); color: var(--amber);">Processing</span></td><td>24 Nov 2023</td></tr>
+                  <tr><td>#8494</td><td>onlin.in/abc</td><td>Ananya K.</td><td>Leather Wallet</td><td>₹899</td><td><span class="badge" style="background: var(--primary-50); color: var(--primary);">Shipped</span></td><td>23 Nov 2023</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <div id="productsListTab" style="display: none;">
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead><tr><th>Product</th><th>Category</th><th>Store</th><th>Price</th><th>Stock</th><th>Status</th></tr></thead>
+                <tbody>
+                  <tr><td>Wireless Headphones</td><td>Electronics</td><td>onlin.in/xyz</td><td>₹2,499</td><td>142</td><td><span class="badge" style="background: var(--green-soft); color: var(--green);">In Stock</span></td></tr>
+                  <tr><td>Premium T-Shirt</td><td>Fashion</td><td>onlin.in/ghi</td><td>₹1,200</td><td>89</td><td><span class="badge" style="background: var(--green-soft); color: var(--green);">In Stock</span></td></tr>
+                  <tr><td>Leather Wallet</td><td>Fashion</td><td>onlin.in/abc</td><td>₹899</td><td>0</td><td><span class="badge" style="background: var(--red-soft); color: var(--red);">Out of Stock</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ========== THEMES PAGE ========== -->
+      <div class="page-section" id="page-themes">
+        <div class="card">
+          <div class="card-header"><div class="card-title"><div class="icon-box"><i class="fas fa-palette"></i></div>Theme Settings</div></div>
+          <div class="grid-4">
+            <div class="stat-card c-blue" style="padding: 16px;">
+              <div class="stat-label">Active Theme</div>
+              <div class="stat-value" style="font-size: 16px;">Default Blue</div>
+              <a href="#" class="btn btn-outline" style="margin-top: 10px; font-size: 11px; padding: 6px 12px; min-height: 34px;">Customize</a>
+            </div>
+            <div class="stat-card c-teal" style="padding: 16px;">
+              <div class="stat-label">Available Themes</div>
+              <div class="stat-value">8</div>
+            </div>
+            <div class="stat-card c-violet" style="padding: 16px;">
+              <div class="stat-label">Custom CSS</div>
+              <div class="stat-value" style="font-size: 15px;">Enabled</div>
+            </div>
+            <div class="stat-card c-orange" style="padding: 16px;">
+              <div class="stat-label">Last Updated</div>
+              <div class="stat-value" style="font-size: 15px;">2 days ago</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ========== CATEGORIES PAGE ========== -->
+      <div class="page-section" id="page-categories">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title"><div class="icon-box"><i class="fas fa-tags"></i></div>Category Management</div>
+            <button class="btn btn-primary"><i class="fas fa-plus"></i> Add Category</button>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>ID</th><th>Category</th><th>Stores</th><th>Products</th><th>Revenue</th><th>Status</th></tr></thead>
+              <tbody>
+                <tr><td>#1</td><td>Electronics</td><td>142</td><td>1,240</td><td>₹4,50,000</td><td><span class="badge" style="background: var(--green-soft); color: var(--green);">Active</span></td></tr>
+                <tr><td>#2</td><td>Fashion</td><td>98</td><td>980</td><td>₹3,20,000</td><td><span class="badge" style="background: var(--green-soft); color: var(--green);">Active</span></td></tr>
+                <tr><td>#3</td><td>Services</td><td>76</td><td>765</td><td>₹2,10,000</td><td><span class="badge" style="background: var(--green-soft); color: var(--green);">Active</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ========== SEO SETTINGS PAGE ========== -->
+      <div class="page-section" id="page-seo">
+        <div class="card">
+          <div class="card-header"><div class="card-title"><div class="icon-box"><i class="fas fa-search"></i></div>SEO Settings</div></div>
+          <div class="grid" style="grid-template-columns: 1fr;">
+            <div>
+              <label style="font-weight: 700; font-size: 12px;">Site Title</label>
+              <input type="text" value="onlin.in - Super Admin Dashboard" style="width: 100%; padding: 10px; border-radius: 10px; border: 1px solid var(--border-light); margin-top: 6px;">
+            </div>
+            <div>
+              <label style="font-weight: 700; font-size: 12px;">Meta Description</label>
+              <input type="text" value="Manage your online business effortlessly." style="width: 100%; padding: 10px; border-radius: 10px; border: 1px solid var(--border-light); margin-top: 6px;">
+            </div>
+            <div>
+              <label style="font-weight: 700; font-size: 12px;">Meta Keywords</label>
+              <input type="text" value="onlin, dashboard, admin, super admin" style="width: 100%; padding: 10px; border-radius: 10px; border: 1px solid var(--border-light); margin-top: 6px;">
+            </div>
+            <div>
+              <label style="font-weight: 700; font-size: 12px;">Google Analytics ID</label>
+              <input type="text" value="UA-XXXXXXXXX-X" style="width: 100%; padding: 10px; border-radius: 10px; border: 1px solid var(--border-light); margin-top: 6px;">
+            </div>
+          </div>
+          <button class="btn btn-primary" style="margin-top: 16px;"><i class="fas fa-save"></i> Save Settings</button>
+        </div>
+      </div>
+
+      <!-- ========== MAIL SETTINGS PAGE ========== -->
+      <div class="page-section" id="page-mail">
+        <div class="card">
+          <div class="card-header"><div class="card-title"><div class="icon-box"><i class="fas fa-envelope"></i></div>Mail Settings</div></div>
+          <div class="grid" style="grid-template-columns: 1fr;">
+            <div>
+              <label style="font-weight: 700; font-size: 12px;">SMTP Host</label>
+              <input type="text" value="smtp.onlin.in" style="width: 100%; padding: 10px; border-radius: 10px; border: 1px solid var(--border-light); margin-top: 6px;">
+            </div>
+            <div>
+              <label style="font-weight: 700; font-size: 12px;">SMTP Port</label>
+              <input type="text" value="587" style="width: 100%; padding: 10px; border-radius: 10px; border: 1px solid var(--border-light); margin-top: 6px;">
+            </div>
+            <div>
+              <label style="font-weight: 700; font-size: 12px;">Username</label>
+              <input type="text" value="admin@onlin.in" style="width: 100%; padding: 10px; border-radius: 10px; border: 1px solid var(--border-light); margin-top: 6px;">
+            </div>
+            <div>
+              <label style="font-weight: 700; font-size: 12px;">Password</label>
+              <input type="password" value="********" style="width: 100%; padding: 10px; border-radius: 10px; border: 1px solid var(--border-light); margin-top: 6px;">
+            </div>
+          </div>
+          <button class="btn btn-primary" style="margin-top: 16px;"><i class="fas fa-save"></i> Save Mail Settings</button>
+        </div>
+      </div>
+
+      <!-- ========== GENERAL SETTINGS PAGE ========== -->
+      <div class="page-section" id="page-settings">
+        <div class="card">
+          <div class="card-header"><div class="card-title"><div class="icon-box"><i class="fas fa-sliders-h"></i></div>General Settings</div></div>
+          <div class="grid" style="grid-template-columns: 1fr;">
+            <div>
+              <label style="font-weight: 700; font-size: 12px;">Platform Name</label>
+              <input type="text" value="onlin.in" style="width: 100%; padding: 10px; border-radius: 10px; border: 1px solid var(--border-light); margin-top: 6px;">
+            </div>
+            <div>
+              <label style="font-weight: 700; font-size: 12px;">Admin Email</label>
+              <input type="email" value="super@onlin.in" style="width: 100%; padding: 10px; border-radius: 10px; border: 1px solid var(--border-light); margin-top: 6px;">
+            </div>
+            <div>
+              <label style="font-weight: 700; font-size: 12px;">Timezone</label>
+              <select style="width: 100%; padding: 10px; border-radius: 10px; border: 1px solid var(--border-light); margin-top: 6px;">
+                <option>Asia/Kolkata (IST)</option>
+                <option>UTC</option>
+              </select>
+            </div>
+            <div>
+              <label style="font-weight: 700; font-size: 12px;">Currency</label>
+              <select style="width: 100%; padding: 10px; border-radius: 10px; border: 1px solid var(--border-light); margin-top: 6px;">
+                <option>INR (₹)</option>
+                <option>USD ($)</option>
+              </select>
+            </div>
+          </div>
+          <button class="btn btn-primary" style="margin-top: 16px;"><i class="fas fa-save"></i> Save General Settings</button>
+        </div>
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<!-- ===== BOTTOM NAVIGATION (MOBILE ONLY) ===== -->
+<nav class="bottom-nav" id="bottomNav">
+  <div class="bottom-nav-inner">
+    <a class="bottom-nav-item active" data-page="dashboard">
+      <i class="fas fa-chart-pie"></i>
+      <span>Home</span>
+    </a>
+    <a class="bottom-nav-item" data-page="analytics">
+      <i class="fas fa-chart-line"></i>
+      <span>Analytics</span>
+    </a>
+    <a class="bottom-nav-item" data-page="users">
+      <i class="fas fa-users"></i>
+      <span>Users</span>
+    </a>
+    <a class="bottom-nav-item" data-page="stores">
+      <i class="fas fa-store"></i>
+      <span>Stores</span>
+    </a>
+    <a class="bottom-nav-item" data-page="orders">
+      <i class="fas fa-shopping-bag"></i>
+      <span>Orders</span>
+    </a>
+    <a class="bottom-nav-item" data-page="business-cards">
+      <i class="fas fa-id-card"></i>
+      <span>Cards</span>
+    </a>
+    <a class="bottom-nav-item" data-page="themes">
+      <i class="fas fa-palette"></i>
+      <span>Themes</span>
+    </a>
+    <a class="bottom-nav-item" data-page="categories">
+      <i class="fas fa-tags"></i>
+      <span>Categories</span>
+    </a>
+    <a class="bottom-nav-item" data-page="seo">
+      <i class="fas fa-search"></i>
+      <span>SEO</span>
+    </a>
+    <a class="bottom-nav-item" data-page="settings">
+      <i class="fas fa-sliders-h"></i>
+      <span>Settings</span>
+    </a>
+  </div>
+</nav>
+
+<!-- Chart.js Library -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+  (function() {
+    'use strict';
+
+    /* ===== SIDEBAR TOGGLE (Desktop only) ===== */
+    const sidebar = document.getElementById('sidebar');
+    const menuToggle = document.getElementById('menuToggle');
+    const sidebarOverlay = document.getElementById('sidebarOverlay');
+
+    function openSidebar() {
+      sidebar.classList.add('open');
+      sidebarOverlay.classList.add('active');
+      document.body.classList.add('no-scroll');
+    }
+    function closeSidebar() {
+      sidebar.classList.remove('open');
+      sidebarOverlay.classList.remove('active');
+      document.body.classList.remove('no-scroll');
+    }
+
+    menuToggle.addEventListener('click', function(e) {
+      e.stopPropagation();
+      if (sidebar.classList.contains('open')) closeSidebar();
+      else openSidebar();
+    });
+    sidebarOverlay.addEventListener('click', closeSidebar);
+
+    let resizeTimer;
+    window.addEventListener('resize', function() {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(function() {
+        if (window.innerWidth >= 1024) closeSidebar();
+      }, 100);
+    });
+
+    document.querySelectorAll('.nav-item').forEach(item => {
+      item.addEventListener('click', function() {
+        if (window.innerWidth < 1024) closeSidebar();
+      });
+    });
+
+    /* ===== PAGE SWITCHING (SIDEBAR & BOTTOM NAV) ===== */
+    const pageTitleMap = {
+      dashboard: 'Dashboard Overview',
+      analytics: 'Analytics',
+      users: 'User Management',
+      stores: 'Store Management',
+      'business-cards': 'Business Cards',
+      orders: 'Orders & Products',
+      themes: 'Theme Settings',
+      categories: 'Category Management',
+      seo: 'SEO Settings',
+      mail: 'Mail Settings',
+      settings: 'General Settings'
+    };
+
+    function switchPage(page) {
+      // Update sidebar active state
+      document.querySelectorAll('.nav-item[data-page]').forEach(n => {
+        n.classList.toggle('active', n.getAttribute('data-page') === page);
+      });
+      
+      // Update bottom nav active state
+      document.querySelectorAll('.bottom-nav-item[data-page]').forEach(n => {
+        n.classList.toggle('active', n.getAttribute('data-page') === page);
+      });
+      
+      // Show page
+      document.querySelectorAll('.page-section').forEach(p => p.classList.remove('active'));
+      const targetPage = document.getElementById('page-' + page);
+      if (targetPage) targetPage.classList.add('active');
+      
+      // Update title
+      document.getElementById('pageTitle').textContent = pageTitleMap[page] || 'Dashboard';
+      
+      // Scroll to top
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      
+      // Re-render charts if analytics
+      if (page === 'analytics') {
+        setTimeout(initAnalyticsCharts, 100);
+      }
+    }
+
+    // Sidebar nav clicks
+    document.querySelectorAll('.nav-item[data-page]').forEach(item => {
+      item.addEventListener('click', function() {
+        switchPage(this.getAttribute('data-page'));
+      });
+    });
+
+    // Bottom nav clicks
+    document.querySelectorAll('.bottom-nav-item[data-page]').forEach(item => {
+      item.addEventListener('click', function(e) {
+        e.preventDefault();
+        switchPage(this.getAttribute('data-page'));
+      });
+    });
+
+    /* ===== TAB SWITCHING (Inside pages) ===== */
+    window.switchTab = function(tabId, btnElement) {
+      const container = btnElement.closest('.card');
+      const tabs = container.querySelectorAll('[id$="Tab"]');
+      tabs.forEach(tab => tab.style.display = 'none');
+      const target = document.getElementById(tabId);
+      if (target) target.style.display = 'block';
+      
+      const buttons = container.querySelectorAll('.tab-btn');
+      buttons.forEach(btn => {
+        btn.classList.remove('active-dark');
+        btn.classList.add('active');
+      });
+      btnElement.classList.remove('active');
+      btnElement.classList.add('active-dark');
+    };
+
+    /* ===== DATE & TIME LOGIC ===== */
+    function updateDateTime() {
+      const now = new Date();
+      const optionsDate = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+      const dateEl = document.getElementById('current-date');
+      if (dateEl) dateEl.innerText = now.toLocaleDateString('en-IN', optionsDate);
+
+      let hours = now.getHours();
+      let minutes = now.getMinutes();
+      let seconds = now.getSeconds();
+      const ampm = hours >= 12 ? 'PM' : 'AM';
+      hours = hours % 12 || 12;
+      minutes = minutes < 10 ? '0' + minutes : minutes;
+      seconds = seconds < 10 ? '0' + seconds : seconds;
+      
+      const timeEl = document.getElementById('current-time');
+      if (timeEl) timeEl.innerText = `${hours}:${minutes}:${seconds} ${ampm}`;
+    }
+    
+    setInterval(updateDateTime, 1000);
+    updateDateTime();
+
+    /* ===== CHART.JS IMPLEMENTATIONS ===== */
+    if (typeof Chart !== 'undefined') {
+      Chart.defaults.font.family = "'Plus Jakarta Sans', sans-serif";
+      Chart.defaults.color = '#64748b';
+      Chart.defaults.scale.grid.color = '#e2e8f0';
+
+      const isMobile = window.innerWidth < 480;
+      Chart.defaults.font.size = isMobile ? 10 : 12;
+
+      // 1. Overview Chart (Line)
+      const ctxOverview = document.getElementById('overviewChart');
+      if (ctxOverview) {
+        let gradientOverview = ctxOverview.getContext('2d').createLinearGradient(0, 0, 0, 280);
+        gradientOverview.addColorStop(0, 'rgba(25, 95, 166, 0.2)');
+        gradientOverview.addColorStop(1, 'rgba(25, 95, 166, 0)');
+
+        new Chart(ctxOverview, {
+          type: 'line',
+          data: {
+            labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+            datasets: [{
+              label: 'Earnings (₹)',
+              data: [45000, 52000, 48000, 65000, 58000, 72000, 85000, 92000, 78000, 105000, 112000, 125000],
+              borderColor: '#195fa6',
+              backgroundColor: gradientOverview,
+              borderWidth: 2.5,
+              pointBackgroundColor: '#fff',
+              pointBorderColor: '#195fa6',
+              pointBorderWidth: 2,
+              pointRadius: isMobile ? 3 : 4,
+              pointHoverRadius: isMobile ? 5 : 6,
+              fill: true,
+              tension: 0.4
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+              y: { 
+                beginAtZero: true, 
+                ticks: { 
+                  callback: function(value) { return '₹' + (value/1000) + 'k'; },
+                  maxTicksLimit: isMobile ? 5 : 8
+                } 
+              },
+              x: { grid: { display: false } }
+            }
+          }
+        });
+      }
+
+      // 2. Week Sales Chart (Bar)
+      const ctxWeekSales = document.getElementById('weekSalesChart');
+      if (ctxWeekSales) {
+        new Chart(ctxWeekSales, {
+          type: 'bar',
+          data: {
+            labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+            datasets: [{
+              label: 'Sales',
+              data: [12000, 19000, 15000, 22000, 28000, 35000, 24000],
+              backgroundColor: '#0d9488',
+              borderRadius: 6,
+              barThickness: isMobile ? 16 : 24
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+              y: { 
+                beginAtZero: true, 
+                ticks: { 
+                  callback: function(value) { return '₹' + (value/1000) + 'k'; },
+                  maxTicksLimit: isMobile ? 5 : 8
+                } 
+              },
+              x: { grid: { display: false } }
+            }
+          }
+        });
+      }
+
+      // 3. Users Overview Chart (Doughnut)
+      const ctxUsers = document.getElementById('usersChart');
+      if (ctxUsers) {
+        new Chart(ctxUsers, {
+          type: 'doughnut',
+          data: {
+            labels: ['Vendors', 'Customers', 'Admins'],
+            datasets: [{
+              data: [2847, 15420, 12],
+              backgroundColor: ['#195fa6', '#ec4899', '#f59e0b'],
+              borderWidth: 0,
+              hoverOffset: 4
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: '72%',
+            plugins: {
+              legend: { 
+                position: 'bottom', 
+                labels: { 
+                  usePointStyle: true, 
+                  padding: isMobile ? 12 : 20, 
+                  font: { size: isMobile ? 10 : 12, weight: '600' },
+                  boxWidth: 8
+                } 
+              }
+            }
+          }
+        });
+      }
+    }
+
+    /* ===== ANALYTICS PAGE CHARTS (lazy init) ===== */
+    function initAnalyticsCharts() {
+      if (typeof Chart === 'undefined') return;
+
+      const isMobile = window.innerWidth < 480;
+
+      const trafficCtx = document.getElementById('trafficChart');
+      if (trafficCtx && !trafficCtx.chartInstance) {
+        trafficCtx.chartInstance = new Chart(trafficCtx, {
+          type: 'bar',
+          data: {
+            labels: ['Organic', 'Direct', 'Social', 'Referral', 'Email'],
+            datasets: [{
+              label: 'Visitors',
+              data: [28000, 14000, 22000, 8000, 6000],
+              backgroundColor: ['#195fa6', '#0d9488', '#ec4899', '#f59e0b', '#7c3aed'],
+              borderRadius: 6,
+              barThickness: isMobile ? 24 : 40
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: { 
+              y: { 
+                beginAtZero: true,
+                ticks: { maxTicksLimit: isMobile ? 5 : 8 }
+              }, 
+              x: { grid: { display: false } } 
+            }
+          }
+        });
+      }
+
+      const deviceCtx = document.getElementById('deviceChart');
+      if (deviceCtx && !deviceCtx.chartInstance) {
+        deviceCtx.chartInstance = new Chart(deviceCtx, {
+          type: 'doughnut',
+          data: {
+            labels: ['Mobile', 'Desktop', 'Tablet'],
+            datasets: [{
+              data: [62, 30, 8],
+              backgroundColor: ['#195fa6', '#ec4899', '#f59e0b'],
+              borderWidth: 0,
+              hoverOffset: 4
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: '70%',
+            plugins: {
+              legend: { 
+                position: 'bottom', 
+                labels: { 
+                  usePointStyle: true, 
+                  padding: isMobile ? 12 : 16, 
+                  font: { size: isMobile ? 10 : 12, weight: '600' },
+                  boxWidth: 8
+                } 
+              }
+            }
+          }
+        });
+      }
+    }
+
+    if (document.getElementById('page-analytics').classList.contains('active')) {
+      setTimeout(initAnalyticsCharts, 100);
+    }
+
+  })();
+</script>
+
+</body>
+</html>
